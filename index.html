@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PA Compact Delivery Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root { --color-fg:#1a1a1a; --color-fg-muted:#5c5751; --color-bg:#f7f6f3; --color-panel:#ffffff; --color-border-line:#dfdbd5;
+  --cds-chart-grid:#e6e3df; --cds-chart-reference:#bfc3c9; --font-anthropic-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-anthropic-serif:'DM Serif Display',Georgia,serif; --cds-font-size-caption:12.5px; --cds-font-size-body:15px; --cds-font-size-heading:20px;
+  --cds-font-size-title:36px; --cds-font-weight-medium:600; --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:20px; --cds-gap-xl:36px;
+  --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-radius:8px; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --color-fg:#ecebe8; --color-fg-muted:#a9a49d; --color-bg:#17181a; --color-panel:#212225;
+  --color-border-line:#34363a; --cds-chart-grid:#2c2e31; --cds-chart-reference:#6c717a; color-scheme:dark; } }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+body { font-family:var(--font-anthropic-sans); font-size:var(--cds-font-size-body); line-height:1.45; }
+.pa-page { max-width:1100px; margin:0 auto; padding-block:40px 64px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+a { color:inherit; }
+.pa-asof { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); margin:0; }
+
+.pa { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.pa-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.pa-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.pa-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.pa-take { font-size: var(--cds-font-size-body); margin: 0; max-width: 68ch; line-height: 1.5; }
+.pa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.pa-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.pa-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-tile-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pa-tile-of { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); font-family: var(--font-anthropic-sans); }
+.pa-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pa-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pa-sec-intro { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.5; }
+.pa-wrap { overflow-x: auto; }
+.pa-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.pa-table th { text-align: left; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pa-table td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pa-table tr:last-child td { border-bottom: 0; }
+.pa-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-order { font-family: var(--font-anthropic-serif); font-size: 1.25rem; color: var(--color-fg-muted); width: 2.2em; }
+.pa-fname { font-weight: var(--cds-font-weight-medium); }
+.pa-fdesc { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 2px; max-width: 52ch; }
+.pa-pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+.pa-pill.is-complete { color: var(--color-fg); border-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pa-pill.is-active { color: var(--color-fg); background: var(--color-panel); border-color: var(--color-fg-muted); }
+.pa-pill.is-next { color: var(--color-fg); border-color: var(--color-border-line); }
+.pa-pill.is-later { color: var(--color-fg-muted); }
+.pa-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--cds-chart-grid); min-width: 120px; }
+.pa-bar span { display: block; height: 100%; }
+.pa-bar-text { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pa-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pa-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+.pa-key a { color: inherit; }
+.pa-q { line-height: 1.45; max-width: 60ch; }
+.pa-q-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 4px; max-width: 60ch; }
+.pa-group { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-sm) 0 0; }
+.pa-count { color: var(--color-fg-muted); font-weight: 400; }
+.pa-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.pa-foot summary { cursor: pointer; }
+.pa-foot ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 75ch; }
+.pa-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pa-vision { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pa-vision-lede { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); line-height: 1.4; margin: 0; max-width: 62ch; text-wrap: balance; }
+.pa-vision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-lg); }
+.pa-vision-grid > div { min-width: 0; display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.pa-vision h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.pa-vision ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.pa-vision li b { font-weight: var(--cds-font-weight-medium); }
+.pa-cite { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pa-vision-src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pa-recent { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.pa-recent > div { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.pa-recent h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pa-recent ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.pa-recent .pa-when { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pa-risk-impact { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 4px; max-width: 60ch; }
+[data-dash-source-state=refreshing] { opacity: .5; }
+</style></head><body><main class="pa-page"><div class="pa">
+<header class="pa-head" id="summary"><p class="pa-eyebrow">PA Compact Licensing Platform · Focus Consulting</p><h1 class="pa-title">Delivery status</h1>
+<p class="pa-take">31% of MVP-required work is done, rising to 34% once the 2 items in code review merge. 1 of 10 features is complete. Work is under way on Sign-in and accounts, Applying to join the compact, License and certification data and Public privilege lookup. State eligibility review is next.</p><p class="pa-asof">Snapshot as of 1 December 2026, from Jira and GitHub.</p></header>
+<section class="pa-vision" id="vision" aria-labelledby="vision-title">
+    <h2 class="pa-eyebrow" id="vision-title">What we're building</h2>
+    <p class="pa-vision-lede">A secure, accessible data system that lets the PA Compact Commission issue and manage interstate practice privileges, so licensed physician assistants can practice across participating states.</p>
+    <div class="pa-vision-grid">
+      <div>
+        <h3>Who it serves</h3>
+        <ul>
+          <li><b>Physician assistants</b> confirm their qualifying license, apply and pay for compact privileges, and track them online. <span class="pa-cite">SOW §2.1</span></li>
+          <li><b>State licensing administrators</b> verify qualifying licenses, authorize privilege issuance and keep license, privilege and discipline records current. <span class="pa-cite">§2.1</span></li>
+          <li><b>Commission staff</b> monitor applications and issuance through dashboards and basic reports. <span class="pa-cite">§2.1</span></li>
+          <li><b>The public</b> can verify that a PA holds an active compact privilege. <span class="pa-cite">§2.1</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Product goals</h3>
+        <ul>
+          <li><b>The Commission can issue compact privileges.</b> <span class="pa-cite">§2.3</span></li>
+          <li><b>One place to apply.</b> PAs apply, pay and follow every privilege in a single portal. <span class="pa-cite">§2.1</span></li>
+          <li><b>Less manual work for state boards.</b> Verification, issuance and status updates all happen in one system that supports today's manual steps and later automation. <span class="pa-cite">§2</span></li>
+          <li><b>Oversight and public trust.</b> Commission dashboards and a public lookup make privilege activity visible. <span class="pa-cite">§1, §2.1</span></li>
+          <li><b>The Commission owns it.</b> Open source, with APIs that let state and national integrations be added later without a rebuild. <span class="pa-cite">§7.1, §7.5</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="pa-vision-src">Drawn from the Statement of Work: Occupational Licensure Compact Data System, MVP Development (v1.0, 16-week period of performance).</p>
+  </section><section class="pa-sec" id="since-last-meeting">
+    <h2>Since our last meeting</h2>
+    <p class="pa-sec-intro">Key activity since the 13 November update.</p>
+    <div class="pa-recent">
+      <div>
+        <h3>Built and merged</h3>
+        <ul>
+          <li>A PA can start, save, sign and submit an application to join the compact, and follow it on their dashboard.</li>
+          <li>The public privilege lookup, in the Commission's colors and logo.</li>
+          <li>Security hardening is complete: web firewalls, encryption with the environment's own keys, audit logging, and automated scanning on every change.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tested and demoed</h3>
+        <ul>
+          <li>Sprint 3 demo <span class="pa-when">18 Nov</span>.</li>
+          <li>Round 2 usability testing: one participant called the updated flow "very straightforward".</li>
+          <li>The full flows went to the Commission for its language and email review.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Decided with the Commission</h3>
+        <ul>
+          <li>No automatic withdrawal after 60 days; the state may withdraw an application it considers abandoned.</li>
+          <li>Military evidence goes with the state's eligibility review; jurisprudence evidence goes with the privilege application.</li>
+          <li>A PA may change their state before submitting but can't withdraw after.</li>
+          <li>A printable attestation record and privilege details in the public lookup are added within MVP.</li>
+          <li>Approved wording: the state authorizes issuance of the privilege, and the system issues it on the state's behalf.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Code ownership</h3>
+        <ul>
+          <li>Planned the move to the Commission's GitHub with CSG <span class="pa-when">18 Nov</span>.</li>
+          <li>First deliveries to CSG's repository are under way, shaped by CSG's code review.</li>
+        </ul>
+      </div>
+    </div>
+  </section><section class="pa-sec" id="progress"><h2>Progress</h2><div class="pa-tiles">
+<div class="pa-tile"><span class="pa-tile-label">Features complete</span><span class="pa-tile-num">1 <span class="pa-tile-of">of 10</span></span><span class="pa-tile-note">Complete at 70% of a feature's work items done</span></div>
+<div class="pa-tile"><span class="pa-tile-label">Features in progress</span><span class="pa-tile-num">4</span><span class="pa-tile-note">5 not started yet</span></div>
+<div class="pa-tile"><span class="pa-tile-label">MVP % complete</span><span class="pa-tile-num">31%</span><span class="pa-tile-note">24 of 77 MVP-required items. 34% once code in review merges.</span></div>
+<div class="pa-tile"><span class="pa-tile-label">Critical path % complete</span><span class="pa-tile-num">37%</span><span class="pa-tile-note">19 of 51 critical-path items. 41% once code in review merges.</span></div>
+</div></section><section class="pa-sec" id="scope"><h2>Scope and order of delivery</h2>
+<p class="pa-sec-intro">The ten features below make up the MVP backlog in Jira, listed in the order we plan to finish them. Each bar counts the work items under that feature, and a feature counts as complete once 70% of them are done.</p>
+<div class="pa-legend" aria-hidden="true"><span><i style="background:var(--color-fg)"></i>Done</span><span><i style="background:var(--color-fg-muted)"></i>In code review</span><span><i style="background:var(--cds-chart-reference)"></i>In progress</span><span><i style="background:var(--cds-chart-grid);outline:1px solid var(--color-border-line)"></i>To do</span></div>
+<div class="pa-wrap"><table class="pa-table"><thead><tr><th>Order</th><th>Feature</th><th>Status</th><th>Progress</th></tr></thead><tbody><tr><td class="pa-order pa-num">1</td><td><div class="pa-fname">Platform foundations</div><div class="pa-fdesc">Hosting environments, data model, email notifications, security baseline and the shared screen components.</div></td><td><span class="pa-pill is-complete">Complete</span></td><td><div class="pa-bar" role="img" aria-label="19 done, 1 in code review, 1 in progress, 9 to do"><span style="width:63.33%;background:var(--color-fg)"></span><span style="width:3.33%;background:var(--color-fg-muted)"></span><span style="width:3.33%;background:var(--cds-chart-reference)"></span></div><div class="pa-bar-text">19 of 30 done (63%) · 1 in review · 1 in progress</div></td></tr><tr><td class="pa-order pa-num">2</td><td><div class="pa-fname">Sign-in and accounts</div><div class="pa-fdesc">PA registration, state and Commission staff accounts, roles and two-factor sign-in.</div></td><td><span class="pa-pill is-active">In progress</span></td><td><div class="pa-bar" role="img" aria-label="1 done, 0 in code review, 2 in progress, 3 to do"><span style="width:16.67%;background:var(--color-fg)"></span><span style="width:33.33%;background:var(--cds-chart-reference)"></span></div><div class="pa-bar-text">1 of 6 done (17%) · 2 in progress</div></td></tr><tr><td class="pa-order pa-num">3</td><td><div class="pa-fname">Applying to join the compact</div><div class="pa-fdesc">A PA applies through their state of qualifying license, accepts the attestations and follows the application on their dashboard.</div></td><td><span class="pa-pill is-active">In progress</span></td><td><div class="pa-bar" role="img" aria-label="5 done, 2 in code review, 5 in progress, 0 to do"><span style="width:41.67%;background:var(--color-fg)"></span><span style="width:16.67%;background:var(--color-fg-muted)"></span><span style="width:41.67%;background:var(--cds-chart-reference)"></span></div><div class="pa-bar-text">5 of 12 done (42%) · 2 in review · 5 in progress</div></td></tr><tr><td class="pa-order pa-num">4</td><td><div class="pa-fname">License and certification data</div><div class="pa-fdesc">Licensure and discipline from FSMB, certification from NCCPA, and state uploads. Mock data until the agreements are signed.</div></td><td><span class="pa-pill is-active">In progress</span></td><td><div class="pa-bar" role="img" aria-label="2 done, 0 in code review, 2 in progress, 11 to do"><span style="width:13.33%;background:var(--color-fg)"></span><span style="width:13.33%;background:var(--cds-chart-reference)"></span></div><div class="pa-bar-text">2 of 15 done (13%) · 2 in progress</div></td></tr><tr><td class="pa-order pa-num">5</td><td><div class="pa-fname">State eligibility review</div><div class="pa-fdesc">The state of qualifying license reviews the application, checks license records and records its decision.</div></td><td><span class="pa-pill is-next">Up next</span></td><td><div class="pa-bar" role="img" aria-label="0 done, 0 in code review, 0 in progress, 6 to do"></div><div class="pa-bar-text">0 of 6 done (0%)</div></td></tr><tr><td class="pa-order pa-num">6</td><td><div class="pa-fname">Buying a compact privilege</div><div class="pa-fdesc">A PA applies for privileges in remote states, pays the Commission and state fees, and the remote state authorizes issuance.</div></td><td><span class="pa-pill is-later">Not started</span></td><td><div class="pa-bar" role="img" aria-label="0 done, 0 in code review, 0 in progress, 6 to do"></div><div class="pa-bar-text">0 of 6 done (0%)</div></td></tr><tr><td class="pa-order pa-num">7</td><td><div class="pa-fname">Status changes, discipline and renewal</div><div class="pa-fdesc">License status updates, adverse actions, expiry notices and privilege renewal.</div></td><td><span class="pa-pill is-later">Not started</span></td><td><div class="pa-bar" role="img" aria-label="0 done, 0 in code review, 0 in progress, 6 to do"></div><div class="pa-bar-text">0 of 6 done (0%)</div></td></tr><tr><td class="pa-order pa-num">8</td><td><div class="pa-fname">Records, Commission dashboard and reports</div><div class="pa-fdesc">Practitioner search, the Commission dashboard, and operational and financial reports.</div></td><td><span class="pa-pill is-later">Not started</span></td><td><div class="pa-bar" role="img" aria-label="0 done, 0 in code review, 0 in progress, 7 to do"></div><div class="pa-bar-text">0 of 7 done (0%)</div></td></tr><tr><td class="pa-order pa-num">9</td><td><div class="pa-fname">Public privilege lookup</div><div class="pa-fdesc">A public page and API to verify a PA&#x27;s compact privileges.</div></td><td><span class="pa-pill is-active">In progress</span></td><td><div class="pa-bar" role="img" aria-label="2 done, 0 in code review, 1 in progress, 1 to do"><span style="width:50.00%;background:var(--color-fg)"></span><span style="width:25.00%;background:var(--cds-chart-reference)"></span></div><div class="pa-bar-text">2 of 4 done (50%) · 1 in progress</div></td></tr><tr><td class="pa-order pa-num">10</td><td><div class="pa-fname">Pilot readiness</div><div class="pa-fdesc">User acceptance testing, accessibility and security checks, a live operations test and handover.</div></td><td><span class="pa-pill is-later">Not started</span></td><td><div class="pa-bar" role="img" aria-label="0 done, 0 in code review, 0 in progress, 6 to do"></div><div class="pa-bar-text">0 of 6 done (0%)</div></td></tr></tbody></table></div></section><section class="pa-sec" id="critical-path"><h2>Critical path to the pilot</h2>
+<p class="pa-sec-intro">19 of 51 critical-path items are done. These 32 open items are the chain where any slip moves the pilot date; 2 are in code review. The FSMB and NCCPA agreements gate the license and certification data items.</p>
+<div class="pa-wrap"><table class="pa-table"><thead><tr><th>Feature</th><th>Open work item</th><th>Status</th><th>Jira</th></tr></thead><tbody><tr><td>Platform foundations</td><td>Create the prod environment</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-187</td></tr><tr><td>Sign-in and accounts</td><td>Clarify and wireframe authentication and accounts (epic 5 product step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-102</td></tr><tr><td>Sign-in and accounts</td><td>Enforce roles, per-state permissions, and two-factor sign-in in the API</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-104</td></tr><tr><td>Sign-in and accounts</td><td>Build the staff provisioning CLI</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-105</td></tr><tr><td>Sign-in and accounts</td><td>Build PA registration, sign-in, and sessions</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-106</td></tr><tr><td>Sign-in and accounts</td><td>Build the PA profile and uniform data set</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-107</td></tr><tr><td>Applying to join the compact</td><td>Define license, certification and privilege lifecycle</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-3</td></tr><tr><td>Applying to join the compact</td><td>Confirm pilot states and capture denial-notice instructions</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-63</td></tr><tr><td>Applying to join the compact</td><td>Clarify and wireframe the participation application (epic 6 product step)</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-108</td></tr><tr><td>Applying to join the compact</td><td>Build the participation application wizard</td><td><span class="pa-pill is-active">In Review</span></td><td class="pa-key">SCRUM-111</td></tr><tr><td>Applying to join the compact</td><td>Build the PA dashboard</td><td><span class="pa-pill is-active">In Review</span></td><td class="pa-key">SCRUM-112</td></tr><tr><td>Applying to join the compact</td><td>Finalize PA application and compact-privilege designs</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-197</td></tr><tr><td>License and certification data</td><td>Confirm data and ingestion approach</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-31</td></tr><tr><td>License and certification data</td><td>Confirm payment and external integrations</td><td><span class="pa-pill is-next">In Progress</span></td><td class="pa-key">SCRUM-32</td></tr><tr><td>License and certification data</td><td>Settle the NCCPA contract and API access (epic 14 product step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-152</td></tr><tr><td>License and certification data</td><td>Agree the credentialing provider protocol and stored result (epic 14 contract step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-153</td></tr><tr><td>License and certification data</td><td>Build the credentialing provider, NCCPA mock, and adapter</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-154</td></tr><tr><td>License and certification data</td><td>Look up NCCPA certification and flag mismatches</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-155</td></tr><tr><td>State eligibility review</td><td>Clarify and wireframe state configuration and SQL review (epic 7 product step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-113</td></tr><tr><td>State eligibility review</td><td>Agree state configuration, license record service, and review actions (epic 7 contract step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-114</td></tr><tr><td>State eligibility review</td><td>Build compact and state configuration</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-115</td></tr><tr><td>State eligibility review</td><td>Build qualifying license records</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-116</td></tr><tr><td>State eligibility review</td><td>Build the SQL eligibility review queue and case view</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-117</td></tr><tr><td>Buying a compact privilege</td><td>Clarify and wireframe privilege application and payment (epic 8 product step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-119</td></tr><tr><td>Buying a compact privilege</td><td>Agree the payment provider, privilege request states, and privilege numbers (epic 8 contract step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-120</td></tr><tr><td>Buying a compact privilege</td><td>Build payments: provider protocol, mock, and Authorize.net adapter</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-121</td></tr><tr><td>Buying a compact privilege</td><td>Build the privilege application and checkout</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-122</td></tr><tr><td>Buying a compact privilege</td><td>Build remote-state issuance</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-123</td></tr><tr><td>Pilot readiness</td><td>Plan UAT, the live operations test, transition, and the pilot readiness playbook (epic 12 product step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-140</td></tr><tr><td>Pilot readiness</td><td>Agree the live operations test script and acceptance evidence (epic 12 contract step)</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-141</td></tr><tr><td>Pilot readiness</td><td>Run security validation</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-143</td></tr><tr><td>Pilot readiness</td><td>Run the live operations test in prod</td><td><span class="pa-pill is-later">To Do</span></td><td class="pa-key">SCRUM-145</td></tr></tbody></table></div></section><section class="pa-sec" id="completed"><h2>Recently completed</h2>
+<p class="pa-sec-intro">The 12 most recently finished of 29 completed work items.</p>
+<div class="pa-wrap"><table class="pa-table"><thead><tr><th>Finished</th><th>Work item</th><th>Feature</th><th>Jira</th></tr></thead><tbody><tr><td class="pa-num">1 Dec 2026</td><td>Set up security scanning (F-08)</td><td>Platform foundations</td><td class="pa-key">SCRUM-75</td></tr><tr><td class="pa-num">1 Dec 2026</td><td>Agree roles, permissions, and profile fields (epic 5 contract step)</td><td>Sign-in and accounts</td><td class="pa-key">SCRUM-103</td></tr><tr><td class="pa-num">1 Dec 2026</td><td>Agree application states, attestation shape, and events (epic 6 contract step)</td><td>Applying to join the compact</td><td class="pa-key">SCRUM-109</td></tr><tr><td class="pa-num">1 Dec 2026</td><td>Build the attestations catalogue</td><td>Applying to join the compact</td><td class="pa-key">SCRUM-110</td></tr><tr><td class="pa-num">1 Dec 2026</td><td>Agree the public field allow-list (epic 11 contract step)</td><td>Public privilege lookup</td><td class="pa-key">SCRUM-138</td></tr><tr><td class="pa-num">1 Dec 2026</td><td>Build the public verification page and API</td><td>Public privilege lookup</td><td class="pa-key">SCRUM-139</td></tr><tr><td class="pa-num">17 Nov 2026</td><td>Harden the infrastructure (F-10)</td><td>Platform foundations</td><td class="pa-key">SCRUM-84</td></tr><tr><td class="pa-num">12 Nov 2026</td><td>Store and scan uploaded documents (F-12)</td><td>Platform foundations</td><td class="pa-key">SCRUM-81</td></tr><tr><td class="pa-num">12 Nov 2026</td><td>Define jurisprudence attestation and completion timing for compact privileges</td><td>Applying to join the compact</td><td class="pa-key">SCRUM-190</td></tr><tr><td class="pa-num">10 Nov 2026</td><td>Define State of Qualifying License workflow</td><td>Applying to join the compact</td><td class="pa-key">SCRUM-65</td></tr><tr><td class="pa-num">6 Nov 2026</td><td>Create the test and prod environments and the deploy pipeline (F-09)</td><td>Platform foundations</td><td class="pa-key">SCRUM-83</td></tr><tr><td class="pa-num">4 Nov 2026</td><td>Run the background worker and send notifications (F-13, F-11)</td><td>Platform foundations</td><td class="pa-key">SCRUM-80</td></tr></tbody></table></div></section><section class="pa-sec" id="merged"><h2>Code merged recently</h2>
+<p class="pa-sec-intro">The 20 most recent pull requests linked to Jira tickets, merged since 16 Nov 2026.</p>
+<div class="pa-wrap"><table class="pa-table"><thead><tr><th>Merged</th><th>Change</th><th>Jira</th><th>Ticket status</th></tr></thead><tbody><tr><td class="pa-num">1 Dec 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/262">#262</a> Enable the team&#x27;s copy-edit plugin (SCRUM-212)</td><td class="pa-key">SCRUM-212</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">30 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/259">#259</a> Remove Focus-specific infrastructure assumptions, and stop a delivery that carries them (SCRUM-212)</td><td class="pa-key">SCRUM-212</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">24 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/252">#252</a> Prepare the repo for delivery to CSG&#x27;s repository (SCRUM-212)</td><td class="pa-key">SCRUM-212</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/230">#230</a> Let anyone verify a PA&#x27;s compact privileges: the API and the allow-list (SCRUM-139, part 1)</td><td class="pa-key">SCRUM-139</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/232">#232</a> Let anyone look up a PA&#x27;s compact privileges: the pages (SCRUM-139, part 2)</td><td class="pa-key">SCRUM-139</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/233">#233</a> Open the site on a front door, and move the dashboard to /dashboard (SCRUM-139, part 3)</td><td class="pa-key">SCRUM-139</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/234">#234</a> Answer 429 past the rate limit, and serve pages loaded directly (SCRUM-139, part 4)</td><td class="pa-key">SCRUM-139</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/238">#238</a> Ask for a password before CloudFront serves the site (SCRUM-139, part 6)</td><td class="pa-key">SCRUM-139</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">17 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/239">#239</a> Give the client the PA Compact&#x27;s look, and fix sign-out and the lookup&#x27;s stale results (SCRUM-211)</td><td class="pa-key">SCRUM-211</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/205">#205</a> Agree how a participation application moves, and the attestation and sworn-statement shapes (SCRUM-109)</td><td class="pa-key">SCRUM-109</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/206">#206</a> Add the attestations catalogue, and record what a PA accepted (SCRUM-110)</td><td class="pa-key">SCRUM-110</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/207">#207</a> Keep access logs and an audit trail, and run containers read-only (SCRUM-84, part 5)</td><td class="pa-key">SCRUM-84</td><td><span class="pa-pill is-complete">Done</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/208">#208</a> Publish the attestations and live states, and move applications only as FLOW-06 allows (SCRUM-111, part 1)</td><td class="pa-key">SCRUM-111</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/209">#209</a> Let a PA start, save, attest, submit, resubmit, and withdraw an application (SCRUM-111, part 2)</td><td class="pa-key">SCRUM-111</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/210">#210</a> Let a PA save their address, date of birth, NCCPA number, and other names (SCRUM-107, part 1)</td><td class="pa-key">SCRUM-107</td><td><span class="pa-pill is-next">In Progress in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/211">#211</a> Add the application&#x27;s first step: license and details (SCRUM-111, part 3)</td><td class="pa-key">SCRUM-111</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/212">#212</a> Add the application&#x27;s statements, submit, and receipt (SCRUM-111, part 4)</td><td class="pa-key">SCRUM-111</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/213">#213</a> Show a PA their license, applications, privileges, and next step (SCRUM-112, part 1)</td><td class="pa-key">SCRUM-112</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/215">#215</a> Show a PA their dashboard, explain joining, and let them withdraw (SCRUM-112, part 2)</td><td class="pa-key">SCRUM-112</td><td><span class="pa-pill is-next">In Review in Jira</span></td></tr><tr><td class="pa-num">16 Nov 2026</td><td><a href="https://github.com/focusconsulting/pa-compact-licensing-platform/pull/224">#224</a> Run the end-to-end tests under the deployed Content-Security-Policy (SCRUM-84, part 6)</td><td class="pa-key">SCRUM-84</td><td><span class="pa-pill is-complete">Done</span></td></tr></tbody></table></div></section><section class="pa-sec" id="risks">
+    <h2>Risks</h2>
+    <p class="pa-sec-intro">As of 1 December.</p>
+    <div class="pa-wrap">
+      <table class="pa-table">
+        <thead>
+          <tr>
+            <th scope="col">Risk and impact</th>
+            <th scope="col">What clears it</th>
+            <th scope="col">Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="pa-q"><b>Data agreements are not signed.</b></div><div class="pa-risk-impact">Eligibility checks use mock data until they're signed.</div></td>
+            <td>Signatures are in progress.</td>
+            <td>Commission counsel, Focus</td>
+          </tr>
+          <tr>
+            <td><div class="pa-q"><b>Payment details aren't settled.</b></div><div class="pa-risk-impact">Needed before PAs can buy a privilege.</div></td>
+            <td>We're actively working to identify our decision.</td>
+            <td>Commission, Focus</td>
+          </tr>
+          <tr>
+            <td><div class="pa-q"><b>Some required data isn't available from FSMB or NCCPA.</b></div><div class="pa-risk-impact">A few fields may need to come from states or PAs.</div></td>
+            <td>We have FSMB's data dictionary and will begin testing in its demo environment once the NDA is signed.</td>
+            <td>FSMB, Commission</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section><section class="pa-sec" id="code">
+    <h2>See the code</h2>
+    <p class="pa-sec-intro">All of the code is public on GitHub: <a href="https://github.com/focusconsulting/pa-compact-licensing-platform" target="_blank" rel="noopener">github.com/focusconsulting/pa-compact-licensing-platform</a>. It currently lives in Focus's GitHub organization and will be copied over to the Commission soon.</p>
+  </section><details class="pa-foot" id="how-to-read"><summary>How to read this page</summary><ul>
+<li>This is a snapshot exported on 1 December 2026. Work items come from the Jira backlog; an item is done when it is marked Done in Jira, after its code is merged. A feature counts as complete once 70% of its items are done.</li>
+<li>MVP % complete counts the work items labelled mvp-required: what the pilot needs. Bars and feature status count every planned work item.</li>
+<li>The critical path is the items labelled criticalpath: the chain where any slip moves the pilot date.</li>
+<li>Platform foundations is marked complete because its critical items are done.</li>
+<li>The order is the planned build sequence, not a set of dates.</li>
+</ul></details></div></main></body></html>
