@@ -1,0 +1,168 @@
+<!-- Hand-written parts of the status page. Edit here; build.py adds the live Jira and GitHub sections. -->
+<style id="page-style">
+.pa { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.pa-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.pa-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.pa-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.pa-take { font-size: var(--cds-font-size-body); margin: 0; max-width: 68ch; line-height: 1.5; }
+.pa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.pa-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.pa-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-tile-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pa-tile-of { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); font-family: var(--font-anthropic-sans); }
+.pa-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pa-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pa-sec-intro { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.5; }
+.pa-wrap { overflow-x: auto; }
+.pa-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.pa-table th { text-align: left; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pa-table td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pa-table tr:last-child td { border-bottom: 0; }
+.pa-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-order { font-family: var(--font-anthropic-serif); font-size: 1.25rem; color: var(--color-fg-muted); width: 2.2em; }
+.pa-fname { font-weight: var(--cds-font-weight-medium); }
+.pa-fdesc { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 2px; max-width: 52ch; }
+.pa-pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+.pa-pill.is-complete { color: var(--color-fg); border-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pa-pill.is-active { color: var(--color-fg); background: var(--color-panel); border-color: var(--color-fg-muted); }
+.pa-pill.is-next { color: var(--color-fg); border-color: var(--color-border-line); }
+.pa-pill.is-later { color: var(--color-fg-muted); }
+.pa-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--cds-chart-grid); min-width: 120px; }
+.pa-bar span { display: block; height: 100%; }
+.pa-bar-text { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pa-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pa-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pa-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+.pa-key a { color: inherit; }
+.pa-q { line-height: 1.45; max-width: 60ch; }
+.pa-q-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 4px; max-width: 60ch; }
+.pa-group { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-sm) 0 0; }
+.pa-count { color: var(--color-fg-muted); font-weight: 400; }
+.pa-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.pa-foot summary { cursor: pointer; }
+.pa-foot ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 75ch; }
+.pa-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pa-vision { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.pa-vision-lede { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); line-height: 1.4; margin: 0; max-width: 62ch; text-wrap: balance; }
+.pa-vision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-lg); }
+.pa-vision-grid > div { min-width: 0; display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.pa-vision h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.pa-vision ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.pa-vision li b { font-weight: var(--cds-font-weight-medium); }
+.pa-cite { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pa-vision-src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pa-recent { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.pa-recent > div { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.pa-recent h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pa-recent ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.pa-recent .pa-when { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pa-risk-impact { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; margin-top: 4px; max-width: 60ch; }
+[data-dash-source-state=refreshing] { opacity: .5; }
+</style>
+<!-- section:vision -->
+<section class="pa-vision" id="vision" aria-labelledby="vision-title">
+    <h2 class="pa-eyebrow" id="vision-title">What we're building</h2>
+    <p class="pa-vision-lede">A secure, accessible data system that lets the PA Compact Commission issue and manage interstate practice privileges, so licensed physician assistants can practice across participating states.</p>
+    <div class="pa-vision-grid">
+      <div>
+        <h3>Who it serves</h3>
+        <ul>
+          <li><b>Physician assistants</b> confirm their qualifying license, apply and pay for compact privileges, and track them online. <span class="pa-cite">SOW §2.1</span></li>
+          <li><b>State licensing administrators</b> verify qualifying licenses, authorize privilege issuance and keep license, privilege and discipline records current. <span class="pa-cite">§2.1</span></li>
+          <li><b>Commission staff</b> monitor applications and issuance through dashboards and basic reports. <span class="pa-cite">§2.1</span></li>
+          <li><b>The public</b> can verify that a PA holds an active compact privilege. <span class="pa-cite">§2.1</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Product goals</h3>
+        <ul>
+          <li><b>The Commission can issue compact privileges.</b> <span class="pa-cite">§2.3</span></li>
+          <li><b>One place to apply.</b> PAs apply, pay and follow every privilege in a single portal. <span class="pa-cite">§2.1</span></li>
+          <li><b>Less manual work for state boards.</b> Verification, issuance and status updates all happen in one system that supports today's manual steps and later automation. <span class="pa-cite">§2</span></li>
+          <li><b>Oversight and public trust.</b> Commission dashboards and a public lookup make privilege activity visible. <span class="pa-cite">§1, §2.1</span></li>
+          <li><b>The Commission owns it.</b> Open source, with APIs that let state and national integrations be added later without a rebuild. <span class="pa-cite">§7.1, §7.5</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="pa-vision-src">Drawn from the Statement of Work: Occupational Licensure Compact Data System, MVP Development (v1.0, 16-week period of performance).</p>
+  </section>
+<!-- section:since-last-meeting -->
+<section class="pa-sec" id="since-last-meeting">
+    <h2>Since our last meeting</h2>
+    <p class="pa-sec-intro">Key activity since the 13 November update.</p>
+    <div class="pa-recent">
+      <div>
+        <h3>Built and merged</h3>
+        <ul>
+          <li>A PA can start, save, sign and submit an application to join the compact, and follow it on their dashboard.</li>
+          <li>The public privilege lookup, in the Commission's colors and logo.</li>
+          <li>Security hardening is complete: web firewalls, encryption with the environment's own keys, audit logging, and automated scanning on every change.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tested and demoed</h3>
+        <ul>
+          <li>Sprint 3 demo <span class="pa-when">18 Nov</span>.</li>
+          <li>Round 2 usability testing: one participant called the updated flow "very straightforward".</li>
+          <li>The full flows went to the Commission for its language and email review.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Decided with the Commission</h3>
+        <ul>
+          <li>No automatic withdrawal after 60 days; the state may withdraw an application it considers abandoned.</li>
+          <li>Military evidence goes with the state's eligibility review; jurisprudence evidence goes with the privilege application.</li>
+          <li>A PA may change their state before submitting but can't withdraw after.</li>
+          <li>A printable attestation record and privilege details in the public lookup are added within MVP.</li>
+          <li>The FSMB NDA is executed; the NCCPA agreement is under review.</li>
+          <li>Approved wording: the state authorizes issuance of the privilege, and the system issues it on the state's behalf.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Code ownership</h3>
+        <ul>
+          <li>Planned the move to the Commission's GitHub with CSG <span class="pa-when">18 Nov</span>.</li>
+          <li>First deliveries to CSG's repository are under way, shaped by CSG's code review.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+<!-- section:risks -->
+<section class="pa-sec" id="risks">
+    <h2>Risks</h2>
+    <p class="pa-sec-intro">As of 1 December.</p>
+    <div class="pa-wrap">
+      <table class="pa-table">
+        <thead>
+          <tr>
+            <th scope="col">Risk and impact</th>
+            <th scope="col">What clears it</th>
+            <th scope="col">Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="pa-q"><b>The NCCPA agreement is not signed.</b></div><div class="pa-risk-impact">Certification checks use mock data until it's signed.</div></td>
+            <td>The FSMB NDA is executed. The NCCPA agreement is under review.</td>
+            <td>Commission counsel, Focus</td>
+          </tr>
+          <tr>
+            <td><div class="pa-q"><b>Payment details aren't settled.</b></div><div class="pa-risk-impact">Needed before PAs can buy a privilege.</div></td>
+            <td>We're actively working to identify our decision.</td>
+            <td>Commission, Focus</td>
+          </tr>
+          <tr>
+            <td><div class="pa-q"><b>Some required data isn't available from FSMB or NCCPA.</b></div><div class="pa-risk-impact">A few fields may need to come from states or PAs.</div></td>
+            <td>We have FSMB's data dictionary and will now begin testing in its demo environment, since the NDA is executed.</td>
+            <td>FSMB, Commission</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<!-- section:code -->
+<section class="pa-sec" id="code">
+    <h2>See the code</h2>
+    <p class="pa-sec-intro">All of the code is public on GitHub: <a href="https://github.com/focusconsulting/pa-compact-licensing-platform" target="_blank" rel="noopener">github.com/focusconsulting/pa-compact-licensing-platform</a>. It currently lives in Focus's GitHub organization and will be copied over to the Commission soon.</p>
+  </section>
