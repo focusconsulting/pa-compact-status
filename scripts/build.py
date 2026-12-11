@@ -5,7 +5,7 @@ live in template/static.html. Everything else is recomputed from Jira and GitHub
 
 Live run (GitHub Action):   python scripts/build.py
   needs JIRA_EMAIL and JIRA_API_TOKEN; GITHUB_TOKEN is optional (raises the rate limit).
-Gate to 6 am Eastern:       python scripts/build.py --only-at-hour 6
+Skip runs before 6 am Eastern: python scripts/build.py --only-at-hour 6  (a late GitHub start still runs)
 Offline test:               python scripts/build.py --jira-json a.json b.json --merges-json m.json
 """
 import argparse, base64, datetime, html, json, os, re, sys, urllib.parse, urllib.request
@@ -19,6 +19,7 @@ QUERIES = [
     'project = SCRUM AND issuetype in (Task, Story) AND parent in (SCRUM-67, SCRUM-68, SCRUM-69, SCRUM-70, SCRUM-169) ORDER BY rank ASC',
     'project = SCRUM AND issuetype in (Task, Story) AND parent in (SCRUM-92, SCRUM-93, SCRUM-167, SCRUM-94, SCRUM-168, SCRUM-100, SCRUM-101, SCRUM-95, SCRUM-96, SCRUM-97, SCRUM-98, SCRUM-99) ORDER BY rank ASC',
 ]
+POST_MVP_QUERY = 'project = SCRUM AND labels = "post-mvp" ORDER BY rank ASC'
 esc = html.escape
 ET = ZoneInfo('America/New_York')
 
@@ -29,8 +30,8 @@ ap.add_argument('--merges-json')
 ap.add_argument('--out', default=os.path.join(ROOT, 'index.html'))
 args = ap.parse_args()
 now = datetime.datetime.now(ET)
-if args.only_at_hour is not None and now.hour != args.only_at_hour:
-    print(f'Skipping: it is {now:%H:%M} in New York, not {args.only_at_hour}:00.')
+if args.only_at_hour is not None and now.hour < args.only_at_hour:
+    print(f'Skipping: it is {now:%H:%M} in New York, before {args.only_at_hour}:00.')
     sys.exit(0)
 AS_OF = f'{now.day} {now:%B %Y}'
 
@@ -64,7 +65,7 @@ def to_row(n):
     fl = n['fields']; s = fl['status']; lab = fl.get('labels') or []
     return dict(key=n['key'], summary=fl['summary'], status=s['name'], cat=s['statusCategory']['key'],
                 epic=(fl.get('parent') or {}).get('key', ''), resolved=(fl.get('resolutiondate') or '')[:10],
-                req='mvp-required' in lab, cp='criticalpath' in lab)
+                req='mvp-required' in lab, cp='criticalpath' in lab, post='post-mvp' in lab)
 
 
 def recent_merges():
@@ -81,9 +82,11 @@ if args.jira_json:
         d = json.load(open(f)); nodes += d['issues']['nodes'] if 'nodes' in d.get('issues', {}) else d['issues']
     rows = [to_row(n) for n in nodes]
     MERGE_LIST = json.load(open(args.merges_json))
+    post_rows = [r for r in rows if r['post']]
 else:
     rows = [to_row(n) for q in QUERIES for n in jira_search(q)]
     MERGE_LIST = recent_merges()
+    post_rows = [to_row(n) for n in jira_search(POST_MVP_QUERY)]
 
 known = {r['key'] for r in rows}
 missing = sorted({re.search(r'SCRUM-\d+', m['title']).group() for m in MERGE_LIST} - known)
@@ -135,6 +138,7 @@ mvp_d, mvp_t, mvp_r = dn(req), len(req), rv(req); cp_d, cp_t, cp_r = dn(cp), len
 def fmt(d):
     if not d: return ''
     x = datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
+PILL_PM = {'done': 'is-complete', 'review': 'is-active', 'progress': 'is-next', 'todo': 'is-later'}
 PILL = {'Complete': 'is-complete', 'In progress': 'is-active', 'Up next': 'is-next', 'Not started': 'is-later'}
 
 # --- dynamic sections ---
@@ -173,6 +177,13 @@ d_rows = ''.join(f'<tr><td class="pa-num">{fmt(r["resolved"])}</td><td>{esc(r["s
 completed = f'''<section class="pa-sec" id="completed"><h2>Recently completed</h2>
 <p class="pa-sec-intro">The 12 most recently finished of {len(done)} completed work items.</p>
 <div class="pa-wrap"><table class="pa-table"><thead><tr><th>Finished</th><th>Work item</th><th>Feature</th><th>Jira</th></tr></thead><tbody>{d_rows}</tbody></table></div></section>'''
+
+post_rows = sorted(post_rows, key=lambda r: int(r['key'][6:]))
+pm_done = dn(post_rows)
+pm_body = ''.join(f'<tr><td>{esc(re.sub(r"^Post-MVP:\s*", "", r["summary"]))}</td><td><span class="pa-pill {PILL_PM[kind(r)]}">{esc(r["status"])}</span></td><td class="pa-key"><a href="{SITE}/browse/{r["key"]}">{r["key"]}</a></td></tr>' for r in post_rows)
+postmvp = f'''<section class="pa-sec" id="post-mvp"><h2>After the MVP</h2>
+<p class="pa-sec-intro">{len(post_rows)} work item{'' if len(post_rows) == 1 else 's'} labelled post-mvp in Jira. They are not needed for the pilot and are not counted in the MVP or critical path numbers above; {pm_done} {'is' if pm_done == 1 else 'are'} done.</p>
+<div class="pa-wrap"><table class="pa-table"><thead><tr><th>Work item</th><th>Status</th><th>Jira</th></tr></thead><tbody>{pm_body}</tbody></table></div></section>''' if post_rows else ''
 
 bykey = {r['key']: r for r in rows}
 mrows = ''
@@ -220,6 +231,6 @@ foot = '''<details class="pa-foot" id="how-to-read"><summary>How to read this pa
 <li>Platform foundations is marked complete because its critical items are done.</li>
 <li>The order is the planned build sequence, not a set of dates.</li>
 </ul></details></div></main></body></html>'''
-out = head + vision + recent + tiles + scope + crit + completed + merged + risks + code + foot
+out = head + vision + recent + tiles + scope + crit + postmvp + completed + merged + risks + code + foot
 open(args.out, 'w').write(out)
 print('wrote', args.out, len(out), 'bytes;', f'MVP {mvp_d}/{mvp_t}, CP {cp_d}/{cp_t}, features {fdone} done {factive} active')
