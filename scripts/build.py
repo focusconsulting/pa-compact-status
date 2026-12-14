@@ -144,7 +144,7 @@ PILL = {'Complete': 'is-complete', 'In progress': 'is-active', 'Up next': 'is-ne
 # --- dynamic sections ---
 active = [c['name'] for c in feats if c['state'] == 'In progress']
 upnext = next((c['name'] for c in feats if c['state'] == 'Up next'), None)
-take = (f"{pct(mvp_d, mvp_t)}% of MVP-required work is done, rising to {pct(mvp_d + mvp_r, mvp_t)}% once the {mvp_r} items in code review merge. "
+take = (f"{pct(mvp_d, mvp_t)}% of MVP-required work is done, rising to {pct(mvp_d + mvp_r, mvp_t)}% once the {mvp_r} {'item' if mvp_r == 1 else 'items'} in code review {'merges' if mvp_r == 1 else 'merge'}. "
         f"{fdone} of 10 features {'is' if fdone == 1 else 'are'} complete. Work is under way on {', '.join(active[:-1]) + ' and ' + active[-1] if len(active) > 1 else active[0]}.")
 if upnext: take += f" {upnext} is next."
 
