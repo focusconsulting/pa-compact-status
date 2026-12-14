@@ -231,6 +231,7 @@ foot = '''<details class="pa-foot" id="how-to-read"><summary>How to read this pa
 <li>Platform foundations is marked complete because its critical items are done.</li>
 <li>The order is the planned build sequence, not a set of dates.</li>
 </ul></details></div></main></body></html>'''
-out = head + vision + recent + tiles + scope + crit + postmvp + completed + merged + risks + code + foot
+# 'since-last-meeting' stays in template/static.html as notes for the monthly exec deck; it is not published.
+out = head + vision + tiles + scope + crit + postmvp + completed + merged + risks + code + foot
 open(args.out, 'w').write(out)
 print('wrote', args.out, len(out), 'bytes;', f'MVP {mvp_d}/{mvp_t}, CP {cp_d}/{cp_t}, features {fdone} done {factive} active')
